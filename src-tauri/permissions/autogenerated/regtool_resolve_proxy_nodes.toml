@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-regtool-resolve-proxy-nodes"
+description = "Enables the regtool_resolve_proxy_nodes command without any pre-configured scope."
+commands.allow = ["regtool_resolve_proxy_nodes"]
+
+[[permission]]
+identifier = "deny-regtool-resolve-proxy-nodes"
+description = "Denies the regtool_resolve_proxy_nodes command without any pre-configured scope."
+commands.deny = ["regtool_resolve_proxy_nodes"]
