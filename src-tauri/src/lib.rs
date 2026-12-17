@@ -19,6 +19,7 @@ mod protocol_hark;
 mod protocol_muse;
 mod protocol_xiaodou;
 mod providers;
+mod regtool;
 mod proxy_bridge;
 mod self_hosted_sync;
 mod session_manager;
@@ -3472,6 +3473,8 @@ pub fn run() {
       delete_mcp_server,
       test_mcp_server,
       pick_local_attachment_files,
+      regtool::regtool_request,
+      regtool::regtool_resolve_proxy_nodes,
       update_group_workflow,
       stop_group_relay,
       reset_group_thread_binding,

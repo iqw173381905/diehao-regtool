@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-regtool-request"
+description = "Enables the regtool_request command without any pre-configured scope."
+commands.allow = ["regtool_request"]
+
+[[permission]]
+identifier = "deny-regtool-request"
+description = "Denies the regtool_request command without any pre-configured scope."
+commands.deny = ["regtool_request"]

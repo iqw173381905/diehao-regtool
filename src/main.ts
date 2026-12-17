@@ -19,6 +19,12 @@ function localizeAccountAlias(alias: string | null | undefined): string {
 }
 import "./styles.css";
 import {
+  bindRegtoolEvents,
+  refreshRegtool,
+  renderRegtoolModal,
+  type RegtoolContext,
+} from "./regtool";
+import {
   attachLiquidLens,
   animateModalMorphClose,
   animateModalMorphOpen,
@@ -690,6 +696,7 @@ type ModalMode =
       pdfPageCount?: number | null;
       error?: string | null;
     }
+  | { kind: "regtool" }
   | {
       kind: "command-palette";
       query: string;
@@ -4252,6 +4259,9 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
                </button>`
             : ""
         }
+        <button id="rail-regtool-btn" class="wx-rail-util-btn ${modal.kind === "regtool" ? "active" : ""}" title="${tHtml("注册机 · muse-reg-tool 控制台")}" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 3-3 3M12 15h5M8 21h8"/></svg>
+        </button>
         <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("加入 AI 交流群 · QQ 1134249277")}" type="button">
           ${ICON_COMMUNITY}
         </button>
@@ -7540,6 +7550,37 @@ function formatGroupPickerHint(
   return t("支持网页账号与 API / CLI 混合协同（已选 {0}/30）。", selectedCount);
 }
 
+function buildRegtoolContext(state: ManagerSnapshot): RegtoolContext {
+  return {
+    overlayClass: modalOverlayClass(),
+    existingMuseAliases: () =>
+      new Set(
+        (snapshot?.accounts ?? state.accounts)
+          .filter((a) => a.providerId === "muse")
+          .map((a) => a.alias.trim().toLowerCase())
+      ),
+    importMuseAccount: async (email: string, hatchSess: string) => {
+      try {
+        snapshot = await invoke<ManagerSnapshot>("add_account", {
+          providerId: "muse",
+          alias: email,
+          proxyUrl: "",
+          timezone: "",
+          rawCookies: `hatch_sess=${hatchSess}`,
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    proxyPools: () => snapshot?.proxyPools ?? state.proxyPools ?? [],
+    rerender: () => render(),
+    close: () => {
+      void setModal({ kind: "none" });
+    },
+  };
+}
+
 function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
   const platform = state.platform;
   if (modal.kind === "none") {
@@ -7551,6 +7592,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       }
     }
     return "";
+  }
+  if (modal.kind === "regtool") {
+    return renderRegtoolModal(buildRegtoolContext(state));
   }
   if (modal.kind === "update") {
     return renderUpdateModal();
@@ -12299,6 +12343,14 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
             ${collectDashboardAlertItems(state).length > 0 ? `<span class="me-update-badge">${tHtml("{0} 提醒", collectDashboardAlertItems(state).length)}</span>` : ""}
             <span class="me-cell-arrow">›</span>
           </button>
+          <button id="open-regtool-btn" class="me-cell" type="button">
+            <span class="me-cell-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 3-3 3M12 15h5M8 21h8"/></svg></span>
+            <span class="me-cell-main">
+              <span class="me-cell-label">${tHtml("注册机（muse-reg-tool）")}</span>
+              <span class="me-cell-sub">${tHtml("注册账号、邀请码池、一键导入已激活账号")}</span>
+            </span>
+            <span class="me-cell-arrow">›</span>
+          </button>
           <button id="open-custom-provider-btn" class="me-cell" type="button">
             <span class="me-cell-icon">${ICON_PLUS}</span>
             <span class="me-cell-main">
@@ -15617,6 +15669,16 @@ function render(): void {
     "pool-sub-url-input",
     "pool-sub-filter-input",
     "cmd-palette-input",
+    "regtool-base-url",
+    "regtool-proxy",
+    "regtool-proxy-pool",
+    "regtool-concurrency",
+    "regtool-target",
+    "regtool-max-per-ip",
+    "regtool-cooldown",
+    "regtool-pool-url",
+    "regtool-pool-key",
+    "regtool-invite-input",
     "account-username-input",
     "account-password-input",
     "account-password-confirm-input",
@@ -25751,6 +25813,20 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   document.querySelector("#open-dashboard-btn")?.addEventListener("click", () => {
     void openDashboardModal();
   });
+  const openRegtoolModal = async () => {
+    if (modal.kind !== "none") return;
+    await setModal({ kind: "regtool" });
+    void refreshRegtool(buildRegtoolContext(state));
+  };
+  document.querySelector("#rail-regtool-btn")?.addEventListener("click", () => {
+    void openRegtoolModal();
+  });
+  document.querySelector("#open-regtool-btn")?.addEventListener("click", () => {
+    void openRegtoolModal();
+  });
+  if (modal.kind === "regtool") {
+    bindRegtoolEvents(buildRegtoolContext(state));
+  }
   document.querySelector("#open-custom-provider-btn")?.addEventListener("click", () => {
     void openCustomProviderModal();
   });

@@ -15290,3 +15290,39 @@ body.wx-split-dragging {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+
+/* muse-reg-tool（注册机）融合模块 */
+.inline-modal .modal-card.regtool-modal-card { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
+.regtool-label { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+.regtool-inline { display: flex; gap: 8px; align-items: center; }
+.regtool-inline .modal-input { flex: 1; min-width: 0; }
+.regtool-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--rail-bg); color: var(--text-sub); vertical-align: 1px; white-space: nowrap; }
+.regtool-badge.ok { background: rgba(16, 185, 129, 0.14); color: #047857; }
+.regtool-badge.bad { background: var(--danger-soft); color: var(--danger); }
+.regtool-error { padding: 9px 11px; border-radius: 9px; background: var(--danger-soft); color: var(--danger); font-size: 12px; line-height: 1.5; word-break: break-word; }
+.regtool-message { padding: 9px 11px; border-radius: 9px; background: rgba(16, 185, 129, 0.12); color: #047857; font-size: 12px; line-height: 1.5; word-break: break-word; }
+.regtool-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.regtool-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--stage-bg); }
+.regtool-stat strong { font-size: 16px; color: var(--text-main); }
+.regtool-stat span { font-size: 11px; color: var(--text-sub); }
+.regtool-section-title { margin-top: 4px; font-size: 12.5px; font-weight: 650; color: var(--text-main); }
+.regtool-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.regtool-actions .btn { height: auto; min-height: 33px; padding-top: 6px; padding-bottom: 6px; white-space: normal; text-align: center; }
+.btn.regtool-confirm { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+.regtool-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.regtool-list-scroll { max-height: 220px; overflow-y: auto; }
+.regtool-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 11px; font-size: 12.5px; }
+.regtool-row + .regtool-row { border-top: 1px solid var(--border); }
+.regtool-email { font-weight: 600; color: var(--text-main); word-break: break-all; }
+.regtool-code { font-weight: 700; letter-spacing: 0.04em; }
+.regtool-row-sub { color: var(--text-sub); font-size: 12px; }
+.regtool-empty { padding: 12px; color: var(--text-muted); font-size: 12px; text-align: center; }
+@media (max-width: 560px) {
+  .regtool-stats { grid-template-columns: repeat(2, 1fr); }
+  .regtool-inline { flex-direction: column; align-items: stretch; }
+}
+.regtool-pool-actions { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.regtool-pool-actions .btn.btn-sm, .regtool-actions .btn.btn-sm { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+.regtool-node-row { cursor: pointer; }
+.regtool-node-row input[type="checkbox"] { width: 15px; height: 15px; flex: none; }

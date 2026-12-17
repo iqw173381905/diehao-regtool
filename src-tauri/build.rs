@@ -159,6 +159,8 @@ const APP_COMMANDS: &[&str] = &[
   "delete_mcp_server",
   "test_mcp_server",
   "pick_local_attachment_files",
+  "regtool_request",
+  "regtool_resolve_proxy_nodes",
   "stop_group_relay",
 ];
 

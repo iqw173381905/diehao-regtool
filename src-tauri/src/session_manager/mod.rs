@@ -2445,6 +2445,72 @@ impl SessionManager {
     Ok(None)
   }
 
+  /// 注册机多线程：把用户在叠号代理池里勾选的节点逐个解析成 reg-tool 能用的
+  /// 代理 URL。订阅节点先同步 sing-box sidecar，拿到每个节点专属的本地
+  /// http://127.0.0.1:<port> 入口；手动节点返回展开模板后的原始代理 URL。
+  /// 任一节点解析失败直接报错（不静默直连）。返回 (pool_id, node_id, 名称, url)，
+  /// 相同 URL 去重（同一出口重复给 reg-tool 没有意义）。
+  pub async fn resolve_regtool_proxy_nodes(
+    &self,
+    app: &AppHandle,
+    selections: &[(String, String)],
+  ) -> Result<Vec<(String, String, String, String)>, String> {
+    if selections.is_empty() {
+      return Err("请先在注册机里勾选至少一个叠号代理池节点".to_string());
+    }
+    if selections.len() > 64 {
+      return Err("一次最多选择 64 个代理池节点".to_string());
+    }
+    // 确保 sing-box sidecar 已按当前代理池配置启动，订阅节点本地入口就绪。
+    self.sync_singbox_runtime(app).await?;
+    let locked = self.inner.lock().await;
+    let mut out: Vec<(String, String, String, String)> = Vec::new();
+    let mut seen_urls: HashSet<String> = HashSet::new();
+    for (pool_id, node_id) in selections {
+      let pool_id = pool_id.trim();
+      let node_id = node_id.trim();
+      if pool_id.is_empty() || node_id.is_empty() {
+        return Err("代理池节点选择不完整（缺 pool_id 或 node_id）".to_string());
+      }
+      // 每个节点一个稳定的会话标识，让 {session}/{account} 模板互不串扰；
+      // 哈希放前面，避免模板截取短 ID 时各节点撞成同一个 session。
+      let mut hash: u64 = 14695981039346656037;
+      for b in format!("regtool|{pool_id}|{node_id}").as_bytes() {
+        hash ^= *b as u64;
+        hash = hash.wrapping_mul(1099511628211);
+      }
+      let scope = format!("{hash:016x}");
+      let candidates = Self::resolve_account_pool_route_candidates(
+        &locked.store,
+        pool_id,
+        &scope,
+        "muse",
+        Some("regtool"),
+        Some(&scope),
+        Some(node_id),
+        true,
+      )?;
+      let Some((pool_name, candidates, _, _, _)) = candidates else {
+        return Err(format!(
+          "代理池节点不可用（pool={pool_id}，node={node_id}）：节点可能已删除/禁用，或 sing-box 未能启动。已阻止直连，请在叠号代理池里检查该节点后重试"
+        ));
+      };
+      let Some((_, name, url)) = candidates.into_iter().find(|(id, _, _)| id == node_id) else {
+        return Err(format!(
+          "代理池「{pool_name}」里找不到所选节点（{node_id}），已阻止直连"
+        ));
+      };
+      let url = url.to_string();
+      if seen_urls.insert(url.clone()) {
+        out.push((pool_id.to_string(), node_id.to_string(), name, url));
+      }
+    }
+    if out.is_empty() {
+      return Err("所选代理池节点全部解析失败，已阻止直连".to_string());
+    }
+    Ok(out)
+  }
+
   pub(crate) fn resolve_account_effective_proxy(
     store: &AccountsStoreFile,
     account: &AccountRecord,
